@@ -1,0 +1,48 @@
+# DESIGN. Ikke kørt og ikke prøvet mod en rigtig Azure-konto.
+# Startes kun i hånden (Actions -> Deploy til Azure -> Run workflow).
+# Kræver GitHub-secrets og et Azure-login med OIDC. Se infra/README.md.
+name: Deploy til Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag på image i ghcr.io (commit-sha). Ældre tag = rollback"
+        required: true
+      resource_group:
+        description: "Navn på resource group"
+        required: true
+        default: rkrp-jin-rg
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # kræver godkendelse i GitHub-miljøet "produktion"
+    environment: produktion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Tjek skabelonen
+        run: az bicep build --file infra/main.bicep
+      - name: Deploy
+        run: |
+          az deployment group create \
+            --resource-group "${{ inputs.resource_group }}" \
+            --template-file infra/main.bicep \
+            --parameters imageNavn=ghcr.io/${GITHUB_REPOSITORY,,} \
+                         imageTag="${{ inputs.image_tag }}" \
+                         dbPassword="${{ secrets.DB_PASSWORD }}" \
+                         apiKeys="${{ secrets.API_KEYS }}"
+      - name: Røgtest
+        run: |
+          URL=$(az deployment group show --resource-group "${{ inputs.resource_group }}" \
+                  --name main --query properties.outputs.apiAdresse.value -o tsv)
+          curl --fail --retry 5 --retry-delay 10 "$URL/health"
