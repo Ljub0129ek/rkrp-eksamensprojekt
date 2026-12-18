@@ -23,6 +23,7 @@ Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
 3. Tjek `http://localhost:8000/health` og `http://localhost:8000/metrics`.
 
 Tests lokalt: `pip install -r requirements.txt` og så `pytest`.
+Tests mod databasen kører kun med `DB_INTEGRATION=1` og en kørende MySQL. CI starter en MySQL-container til dem.
 
 ## Sikkerhed, test & CI/CD
 Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests. Den kører lint (ruff), tests (pytest) og bygger Docker-image. Deploy og secret scanning kommer senere (afsnit 5).
