@@ -1,0 +1,1 @@
+evaluation_id,journey_id,transfer_id,disruption_id,threatened,miss_probability,evaluated_at,d_disruption_id,d_line_id,d_kind,d_delay_minutes,d_assessed_at,buffer_minutes,aarsag
