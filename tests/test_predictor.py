@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from domain.assessor import TransferThreatAssessor
 from domain.journey_watch import Transfer
 from domain.ports import ThreatPredictor
@@ -82,3 +84,18 @@ def test_ml_kan_slaas_fra(monkeypatch):
     assert lav_assessor(get_settings()).predictor is None
     monkeypatch.setenv("ML_ENABLED", "true")
     assert lav_assessor(get_settings()).predictor is not None
+
+
+def test_maaling_taeller_kald_og_fejl():
+    from infrastructure.metered_predictor import (
+        MODEL_FEJL,
+        MODEL_KALD,
+        MeteredPredictor,
+    )
+
+    foer_kald, foer_fejl = MODEL_KALD._value.get(), MODEL_FEJL._value.get()
+    assert MeteredPredictor(FastSandsynlighed(0.2)).miss_probability(skift, Disruption("d", tog, "delay", 1)) == 0.2
+    with pytest.raises(RuntimeError):
+        MeteredPredictor(Fejler()).miss_probability(skift, Disruption("d", tog, "delay", 1))
+    assert MODEL_KALD._value.get() == foer_kald + 2
+    assert MODEL_FEJL._value.get() == foer_fejl + 1

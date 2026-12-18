@@ -9,7 +9,13 @@ from pathlib import Path
 import pandas as pd
 
 GYLDIGE_KIND = {"delay", "cancellation"}
-TABELLER = ["disruption", "transfer", "impact_evaluation", "impact_notification"]
+# faste forespørgsler. Ingen input kommer ind i SQL
+FORESPOERGSLER = {
+    "disruption": "SELECT * FROM disruption",
+    "transfer": "SELECT * FROM transfer",
+    "impact_evaluation": "SELECT * FROM impact_evaluation",
+    "impact_notification": "SELECT * FROM impact_notification",
+}
 
 
 class AfstemningFejlede(Exception):
@@ -21,8 +27,8 @@ class AfstemningFejlede(Exception):
 def hent_bronze(conn) -> dict[str, pd.DataFrame]:
     bronze = {}
     with conn.cursor() as cur:
-        for tabel in TABELLER:
-            cur.execute(f"SELECT * FROM {tabel}")  # tabelnavnet er fast, ikke input
+        for tabel, sql in FORESPOERGSLER.items():
+            cur.execute(sql)
             kolonner = [k[0] for k in cur.description]
             bronze[tabel] = pd.DataFrame(cur.fetchall(), columns=kolonner)
     return bronze
