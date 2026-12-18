@@ -110,8 +110,8 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'DB_PORT', value: '3306' }
             { name: 'DB_NAME', value: dbNavn }
             { name: 'DB_USER', value: dbUser }
-            { name: 'DB_PASSWORD', secretRef: 'db-password' }
-            { name: 'API_KEYS', secretRef: 'api-keys' }
+            { name: 'DB_PASSWORD', secretRef: 'db-password' } // pragma: allowlist secret
+            { name: 'API_KEYS', secretRef: 'api-keys' } // pragma: allowlist secret
             { name: 'ML_ENABLED', value: 'true' }
           ]
           probes: [
