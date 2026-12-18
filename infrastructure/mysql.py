@@ -102,9 +102,9 @@ class MySqlStore(JourneyWatchRepository, ActiveJourneyReadModel, ImpactRecorder)
         with self.conn.cursor() as cur:
             cur.execute(
                 "INSERT IGNORE INTO impact_evaluation (evaluation_id, journey_id, transfer_id, "
-                "disruption_id, threatened) VALUES (%s, %s, %s, %s, %s)",
+                "disruption_id, threatened, miss_probability) VALUES (%s, %s, %s, %s, %s, %s)",
                 (str(uuid.uuid4()), journey_id, evaluation.transfer_id, evaluation.disruption_id,
-                 evaluation.threatened))
+                 evaluation.threatened, evaluation.miss_probability))
 
     def save_events(self, events):
         with self.conn.cursor() as cur:

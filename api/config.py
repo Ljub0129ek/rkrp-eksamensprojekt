@@ -11,6 +11,9 @@ class Settings:
         self.db_user = os.getenv("DB_USER", "app")
         self.db_password = os.getenv("DB_PASSWORD", "")
         self.rate_limit_per_minute = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
+        # model til tidlig advarsel. Sæt ML_ENABLED=false for kun at bruge reglen
+        self.ml_enabled = os.getenv("ML_ENABLED", "true").lower() == "true"
+        self.ml_model_path = os.getenv("ML_MODEL_PATH", "ml/model.json")
         self.api_keys = self._laes_noegler(os.getenv("API_KEYS", ""))
 
     @staticmethod

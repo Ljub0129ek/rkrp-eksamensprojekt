@@ -4,7 +4,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from prometheus_client import Counter
 
-from api.deps import Services, get_services
+from api.config import get_settings
+from api.deps import Services, get_services, lav_assessor
 from api.schemas import (
     DisruptionAssessedIn,
     DisruptionResultOut,
@@ -15,7 +16,6 @@ from api.schemas import (
 )
 from api.security import kraev_noegle
 from application.use_cases import CompleteJourney, HandleDisruption, RegisterJourney
-from domain.assessor import TransferThreatAssessor
 from domain.journey_watch import JourneyNotActive
 from domain.values import ThreatThreshold
 from infrastructure.acl import disruption_fra_assessed, watch_fra_registered
@@ -83,7 +83,7 @@ def receive_disruption(body: DisruptionAssessedIn, s: Annotated[Services, Depend
     # 202: vi har modtaget den. I MVP'en bliver den vurderet med det samme
     disruption = disruption_fra_assessed(body.model_dump())
     handler = HandleDisruption(s.repo, s.read_model, s.recorder, s.sender,
-                               TransferThreatAssessor(), ThreatThreshold())
+                               lav_assessor(get_settings()), ThreatThreshold())
     try:
         resultat = handler.execute(disruption)
     except JourneyNotActive:
