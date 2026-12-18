@@ -25,7 +25,7 @@ Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
 Tests lokalt: `pip install -r requirements.txt` og så `pytest`.
 
 ## Sikkerhed, test & CI/CD
-*[Udfyldes løbende med teststrategi, CI/CD-pipeline og observability.]*
+Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests. Den kører lint (ruff), tests (pytest) og bygger Docker-image. Deploy og secret scanning kommer senere (afsnit 5).
 
 ## Brug af AI i koden
 Dette afsnit dokumenterer brugen af generativ AI som **værktøj** i udviklingsprocessen (adskilt fra projektets egen ML-model i selve løsningen):
