@@ -7,10 +7,22 @@ Arkitektur, domænemodel, teknisk opsætning og datagrundlag udfyldes løbende i
 *[Udfyldes efter Fase 1–3, når problemfelt, kritiske kapabiliteter og Bounded Context er låst.]*
 
 ## Arkitektur & mappestruktur
-*[Udfyldes i Fase 2–4 med overblik over Hexagonal Architecture og datamodel.]*
+```
+domain/          ren Python, ingen FastAPI eller MySQL
+application/     use cases og policy
+infrastructure/  MySQL, InMemory og ACL
+api/             FastAPI (endpoints, validering, nøgle)
+tests/           tests
+mysql-init/      tabeller og testdata
+```
+Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
 
 ## Lokal opstart & miljøvariabler
-*[Udfyldes, når Docker, FastAPI og MySQL sættes op.]*
+1. Kopier `.env.example` til `.env` og udfyld adgangskoderne.
+2. Kør `docker compose up --build`.
+3. Tjek `http://localhost:8000/health` og `http://localhost:8000/metrics`.
+
+Tests lokalt: `pip install -r requirements.txt` og så `pytest`.
 
 ## Sikkerhed, test & CI/CD
 *[Udfyldes løbende med teststrategi, CI/CD-pipeline og observability.]*
