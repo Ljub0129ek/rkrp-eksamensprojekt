@@ -65,6 +65,19 @@ Træning og evaluering sker offline. Kør `pip install -r requirements-ml.txt`, 
 
 **Begrænsninger:** Alle data er syntetiske. Labelen kommer fra en simulering med skjulte variable, ikke fra rigtige pendlere. Resultatet viser, at metoden virker. Det viser ikke, hvordan modellen klarer sig i virkeligheden. Omkostningerne (1 og 10) er antagelser.
 
+## Dataflow og ETL (til analyse)
+
+`etl/pipeline.py` henter data fra MySQL (drift) og laver et stjerneskema (analyse).
+
+- **Bronze:** rå udtræk af `disruption`, `transfer`, `impact_evaluation` og `impact_notification`.
+- **Silver:** kvalitetstjek. Ugyldige rækker (fx negativ buffer, ukendt type, sandsynlighed uden for 0-1) går i `data/karantaene/`.
+- **Gold:** `fact_disruption_impact` og dimensionerne `dim_line`, `dim_disruption_kind` og `dim_date_time`. Én faktarække pr. vurdering.
+- `journey_id` og `transfer_id` kommer ikke med i gold. Så kan ingen koble en hændelse til én pendlers rejsemønster.
+- Fire værn mod stille fejl: karantæne, kørsel to gange giver samme resultat, LEFT JOIN og afstemning (bronze = gold + karantæne, ellers stopper scriptet).
+- `ekstra/linjer_punktlighed.csv` er en syntetisk ekstra datakilde (passagerer og punktlighed pr. linje) til Power BI.
+
+Kør: `pip install -r requirements-ml.txt`, `python -m scripts.fyld_demo_data` (opdigtede data) og `python -m etl.pipeline`. Resultatet ligger i `data/` og er ikke i Git.
+
 ## Brug af AI i koden
 Dette afsnit dokumenterer brugen af generativ AI som **værktøj** i udviklingsprocessen (adskilt fra projektets egen ML-model i selve løsningen):
 - **Min rolle:** Designvalg, arkitektur, domænemodellering, acceptkriterier samt gennemgang og test af al kode.
