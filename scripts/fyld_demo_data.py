@@ -17,8 +17,9 @@ from infrastructure.mysql import MySqlStore, connect
 LINJER = ["TOG-A", "TOG-B", "S-TOG-F", "METRO-M1", "METRO-M2", "BUS-5A", "BUS-150S", "BUS-250S"]
 
 
+# random bruges kun til opdigtede demodata, ikke til sikkerhed
 def main(antal_rejser=300, antal_forstyrrelser=80, seed=7):
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311
     kor = uuid.uuid4().hex[:6]  # så scriptet kan køres flere gange
     conn = connect(get_settings())
     store = MySqlStore(conn)

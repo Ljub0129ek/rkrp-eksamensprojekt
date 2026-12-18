@@ -48,7 +48,17 @@ Testdata er syntetiske (seks pendlerrejser i `mysql-init/02_seed.sql`).
 - Audit-log i databasen: klient, metode, sti og statuskode. Aldrig nøglen eller body.
 - Fejl giver et almindeligt svar uden detaljer. Detaljerne står kun i loggen.
 
-Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests. Den kører lint (ruff), tests (pytest) og bygger Docker-image. Deploy og secret scanning kommer senere (afsnit 5).
+Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests.
+
+- Lint (ruff) og tests (pytest).
+- `bandit` søger efter usikker kode. `detect-secrets` søger efter hemmeligheder i filerne.
+- Docker-build og integrationstests mod en rigtig MySQL 8.4.
+- Ved push til main bygges image og skubbes til `ghcr.io` med tag på commit og `latest`. Det step er skrevet, men ikke prøvet af mig, før det kører på main første gang.
+- Deploy til en cloud er ikke sat op. Det er beskrevet som design i rapporten.
+
+**Overvågning.** `/metrics` viser tal til Prometheus: `http_requests_total` og `http_request_seconds` pr. rute, `notifications_sent_total`, `disruptions_filtered_total` og for modellen `ml_predictions_total`, `ml_errors_total` og `ml_inference_seconds`. Grafana er ikke sat op.
+
+**Rollback.** Hvert image har et tag med commit. Man ruller tilbage ved at starte forrige tag igen. Databaseændringer rulles ikke tilbage automatisk.
 
 ## ML: tidlig advarsel (ThreatPredictor)
 

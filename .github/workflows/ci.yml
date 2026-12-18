@@ -16,11 +16,17 @@ jobs:
       - name: Installer pakker
         run: |
           pip install -r requirements.txt -r requirements-ml.txt
-          pip install ruff
+          pip install ruff bandit detect-secrets
       - name: Lint
         run: ruff check .
       - name: Tests
         run: pytest -q
+      - name: Sikkerhedstjek af koden (bandit)
+        run: bandit -q -r api application domain infrastructure etl scripts ml
+      - name: Søg efter hemmeligheder (detect-secrets)
+        run: |
+          detect-secrets scan --all-files --exclude-files '(\.git/|data/|\.ruff_cache/|\.pytest_cache/)' > secrets.json
+          python -c "import json,sys; r=json.load(open('secrets.json'))['results']; print(r); sys.exit(1 if r else 0)"
 
   docker-build:
     runs-on: ubuntu-latest
@@ -36,7 +42,7 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: testpw
+          MYSQL_ROOT_PASSWORD: testpw  # pragma: allowlist secret
           MYSQL_DATABASE: journey_impact
         ports:
           - 3306:3306
@@ -51,7 +57,7 @@ jobs:
       DB_PORT: "3306"
       DB_NAME: journey_impact
       DB_USER: root
-      DB_PASSWORD: testpw
+      DB_PASSWORD: testpw  # pragma: allowlist secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,3 +68,25 @@ jobs:
         run: mysql -h 127.0.0.1 -uroot -ptestpw journey_impact < mysql-init/01_schema.sql
       - name: Integrationstests
         run: pytest -q tests/test_mysql_store.py
+
+  # bygger og skubber image til ghcr.io, når noget er merget til main
+  publicer-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-og-test, docker-build, integrationstest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Byg og skub image
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker build -t $IMAGE:${GITHUB_SHA} -t $IMAGE:latest .
+          docker push $IMAGE:${GITHUB_SHA}
+          docker push $IMAGE:latest
