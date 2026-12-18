@@ -53,4 +53,8 @@ Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til 
 ## Brug af AI i koden
 Dette afsnit dokumenterer brugen af generativ AI som **værktøj** i udviklingsprocessen (adskilt fra projektets egen ML-model i selve løsningen):
 - **Min rolle:** Designvalg, arkitektur, domænemodellering, acceptkriterier samt gennemgang og test af al kode.
-- **AI's rolle:** *[Udfyldes løbende med konkret sparring, code review eller eventuel kodegenerering/agentic coding.]*
+- **AI's rolle:** Claude (Anthropic, model Claude Sonnet 5.5) har skrevet koden i repoet ud fra mit design. Det gælder `domain/`, `application/`, `infrastructure/`, `api/`, testene, `mysql-init/`, Docker-opsætningen, CI-workflowen og `scripts/demo.py`. Det kaldes agentic coding. Claude har også tegnet diagrammerne til afsnit 4 som Mermaid og kritiseret mine udkast til rapporten.
+- **Hvad jeg har bestemt:** Domænemodellen fra afsnit 3, valget af regelbaseret domain service, API-reglerne (nøgle på alle ruter, 201 og 202) og at figurerne skal rettes efter koden. Jeg har godkendt designet, før koden blev skrevet.
+- **Sådan kan man se det i repoet:** Hver ændring er et issue, en branch og en pull request. Commits fra Claude har `Co-Authored-By: Claude` i beskeden. PR'erne har assignee og review hos mig.
+- **Kontrol:** Reglerne er enhedstestet. Databasen testes mod en rigtig MySQL i CI. Jeg har kørt systemet og demoen selv. Jeg gennemgår koden, så jeg kan forklare den til den mundtlige prøve.
+- **Kendte begrænsninger:** Rate limiten ligger i hukommelsen. Udsendelsen af varsler sker før commit og er kun simuleret via loggen. Tærsklen på tre minutter er en antagelse.
