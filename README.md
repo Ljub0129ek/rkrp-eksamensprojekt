@@ -25,7 +25,29 @@ Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
 Tests lokalt: `pip install -r requirements.txt` og så `pytest`.
 Tests mod databasen kører kun med `DB_INTEGRATION=1` og en kørende MySQL. CI starter en MySQL-container til dem.
 
+## API og demo
+Alle endpoints kræver headeren `X-API-Key` (også GET). `/health` og `/metrics` er åbne.
+
+| Metode og sti | Hvad | Svar |
+|---|---|---|
+| `POST /journeys` | registrer rejse (JourneyRegistered) | 201 |
+| `GET /journeys/{id}` | se rejse | 200 / 404 |
+| `POST /journeys/{id}/complete` | afslut rejse | 200 / 404 |
+| `GET /journeys/{id}/notifications` | se varsler | 200 / 404 |
+| `POST /disruptions` | modtag vurderet forstyrrelse | 202 |
+
+Demo (efter `docker compose up --build`, med en nøgle fra `API_KEYS` i `.env`):
+`python scripts/demo.py <nøgle>`. Swagger ligger på `http://localhost:8000/docs`.
+
+Testdata er syntetiske (seks pendlerrejser i `mysql-init/02_seed.sql`).
+
 ## Sikkerhed, test & CI/CD
+- API-nøgle på alle ruter. Nøglerne ligger i miljøvariabler og aldrig i koden. Uden nøgler afvises alt.
+- Pydantic afviser ukendte felter, så lokation og andre persondata ikke kan komme ind.
+- Rate limiting pr. klient giver 429. Den ligger i hukommelsen og virker kun med én proces.
+- Audit-log i databasen: klient, metode, sti og statuskode. Aldrig nøglen eller body.
+- Fejl giver et almindeligt svar uden detaljer. Detaljerne står kun i loggen.
+
 Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests. Den kører lint (ruff), tests (pytest) og bygger Docker-image. Deploy og secret scanning kommer senere (afsnit 5).
 
 ## Brug af AI i koden
