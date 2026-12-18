@@ -1,0 +1,9 @@
+line_id,line_type,passengers_per_day,punctuality_pct
+TOG-A,tog,42000,91.5
+TOG-B,tog,38000,89.2
+S-TOG-F,s-tog,52000,93.8
+METRO-M1,metro,61000,98.1
+METRO-M2,metro,58000,97.6
+BUS-5A,bus,36000,84.3
+BUS-150S,bus,21000,86.0
+BUS-250S,bus,19000,82.7
