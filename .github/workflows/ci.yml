@@ -28,3 +28,37 @@ jobs:
       - uses: actions/checkout@v4
       - name: Byg Docker-image
         run: docker build -t rkrp-api .
+
+  integrationstest:
+    # tests mod en rigtig MySQL-database
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: testpw
+          MYSQL_DATABASE: journey_impact
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DB_INTEGRATION: "1"
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: journey_impact
+      DB_USER: root
+      DB_PASSWORD: testpw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Opret tabeller
+        run: mysql -h 127.0.0.1 -uroot -ptestpw journey_impact < mysql-init/01_schema.sql
+      - name: Integrationstests
+        run: pytest -q tests/test_mysql_store.py
