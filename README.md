@@ -53,7 +53,7 @@ Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til 
 - Lint (ruff) og tests (pytest).
 - `bandit` søger efter usikker kode. `detect-secrets` søger efter hemmeligheder i filerne.
 - Docker-build og integrationstests mod en rigtig MySQL 8.4.
-- Ved push til main bygges image og skubbes til `ghcr.io` med tag på commit og `latest`. Det step er skrevet, men ikke prøvet af mig, før det kører på main første gang.
+- Ved push til main bygges image og skubbes til `ghcr.io` med tag på commit og `latest`. Det step har kørt én gang på main og fik "denied" fra registret til sidst. Adgangen til pakken skal rettes, før det virker.
 - Deploy til en cloud er ikke sat op. Det er beskrevet som design i rapporten.
 
 **Overvågning.** `/metrics` viser tal til Prometheus: `http_requests_total` og `http_request_seconds` pr. rute, `notifications_sent_total`, `disruptions_filtered_total` og for modellen `ml_predictions_total`, `ml_errors_total` og `ml_inference_seconds`. Grafana er ikke sat op.
