@@ -25,6 +25,15 @@ Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
 Tests lokalt: `pip install -r requirements.txt` og så `pytest`.
 Tests mod databasen kører kun med `DB_INTEGRATION=1` og en kørende MySQL. CI starter en MySQL-container til dem.
 
+## Overvågning (Prometheus og Grafana)
+
+`docker compose up --build` starter også Prometheus og Grafana.
+
+- Prometheus: `http://localhost:9090`. Den henter `/metrics` fra API'et hvert 5. sekund. `/metrics` er åben, så der skal ingen API-nøgle til.
+- Grafana: `http://localhost:3000`. Log ind med `admin` / `admin` (kun til lokal brug). Dashboardet "API og ML" ligger allerede i Grafana.
+- Dashboardet viser svartid, antal kald, fejlrate pr. rute og ML-inferenstid. Det er gemt som JSON i `monitoring/grafana/dashboards/api.json`.
+- Kør `python scripts/demo.py <nøgle>` for at skabe trafik.
+
 ## API og demo
 Alle endpoints kræver headeren `X-API-Key` (også GET). `/health` og `/metrics` er åbne.
 
