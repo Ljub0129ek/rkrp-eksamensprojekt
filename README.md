@@ -1,10 +1,10 @@
 # RKRP Eksamensprojekt
 
 Eksamensprojekt i *6.2 Design, Konstruktion og Implementering* (6. semester) med udgangspunkt i **Rejsekort & Rejseplan A/S (RKRP)**.  
-Arkitektur, domænemodel, teknisk opsætning og datagrundlag udfyldes løbende i takt med analysen i rapportens Afsnit 1–7.
+Koden hører til rapporten.
 
 ## Projektbeskrivelse & kobling til rapport
-*[Udfyldes efter Fase 1–3, når problemfelt, kritiske kapabiliteter og Bounded Context er låst.]*
+Systemet varsler pendlere, når en forstyrrelse kan få dem til at misse et skifte. Det er et skolesystem med syntetiske data.
 
 ## Arkitektur & mappestruktur
 ```
@@ -15,7 +15,7 @@ api/             FastAPI (endpoints, validering, nøgle)
 tests/           tests
 mysql-init/      tabeller og testdata
 ```
-Skelettet er lagt. Domænekoden kommer efter designet i afsnit 4.
+Der ligger også `ml/` (model), `etl/` (dataflow), `monitoring/` (Prometheus og Grafana), `infra/` (Azure-design) og `scripts/` (demo og demodata).
 
 ## Lokal opstart & miljøvariabler
 1. Kopier `.env.example` til `.env` og udfyld adgangskoderne.
@@ -62,10 +62,10 @@ Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til 
 - Lint (ruff) og tests (pytest).
 - `bandit` søger efter usikker kode. `detect-secrets` søger efter hemmeligheder i filerne.
 - Docker-build og integrationstests mod en rigtig MySQL 8.4.
-- Ved push til main bygges image og skubbes til `ghcr.io` med tag på commit og `latest`. Det step har kørt én gang på main og fik "denied" fra registret til sidst. Adgangen til pakken skal rettes, før det virker.
-- Deploy til en cloud er ikke sat op. Det er beskrevet som design i rapporten.
+- Ved push til main bygges image og skubbes til `ghcr.io` med tag på commit og `latest`.
+- Deploy til Azure er kun et design. Workflowen `deploy-azure.yml` starter i hånden og er ikke kørt. Se `infra/README.md`.
 
-**Overvågning.** `/metrics` viser tal til Prometheus: `http_requests_total` og `http_request_seconds` pr. rute, `notifications_sent_total`, `disruptions_filtered_total` og for modellen `ml_predictions_total`, `ml_errors_total` og `ml_inference_seconds`. Grafana er ikke sat op.
+**Overvågning.** `/metrics` viser tal til Prometheus: `http_requests_total` og `http_request_seconds` pr. rute, `notifications_sent_total`, `disruptions_filtered_total` og for modellen `ml_predictions_total`, `ml_errors_total` og `ml_inference_seconds`. Prometheus og Grafana starter med `docker compose up`, som beskrevet ovenfor.
 
 **Rollback.** Hvert image har et tag med commit. Man ruller tilbage ved at starte forrige tag igen. Databaseændringer rulles ikke tilbage automatisk.
 
