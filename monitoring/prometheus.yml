@@ -1,0 +1,10 @@
+# Prometheus henter tal fra API'et hvert 5. sekund
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: api
+    # /metrics er åben, så der skal ingen API-nøgle med
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
