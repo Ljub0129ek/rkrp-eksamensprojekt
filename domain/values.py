@@ -36,6 +36,8 @@ class ImpactEvaluation:
     transfer_id: str
     disruption_id: str
     threatened: bool
+    # sandsynlighed for et misset skift fra modellen. None hvis modellen ikke blev brugt
+    miss_probability: float | None = None
 
 
 @dataclass(frozen=True)

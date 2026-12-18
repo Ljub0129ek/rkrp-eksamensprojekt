@@ -126,3 +126,19 @@ def test_syntetiske_data_kan_bruges(conn):
     resultat2 = handle.execute(Disruption("d2", Line("BUS-5A"), "delay", 2))
     # BUS-5A er til-linje for pendler-01 og pendler-05, og fra-linje for pendler-03 (8-2=6, ikke truet)
     assert resultat2["notified"] == 0
+
+
+def test_sandsynlighed_gemmes_paa_vurderingen(conn):
+    from infrastructure.predictor import JsonLogisticPredictor
+
+    store = MySqlStore(conn)
+    RegisterJourney(store, store).execute(JourneyWatch("j1", [Transfer("j1-t1", Line("tog"), Line("bus"), 8)]))
+    model = JsonLogisticPredictor.from_file("ml/model.json")
+    HandleDisruption(store, store, store, LogNotificationSender(),
+                     TransferThreatAssessor(model, 0.5), ThreatThreshold(3),
+                     now=datetime.now).execute(Disruption("d1", Line("tog"), "delay", 2))
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT miss_probability FROM impact_evaluation")
+        p = cur.fetchone()["miss_probability"]
+    assert p is not None and 0 <= p <= 1

@@ -50,6 +50,21 @@ Testdata er syntetiske (seks pendlerrejser i `mysql-init/02_seed.sql`).
 
 Der kører en GitHub Actions-workflow (`.github/workflows/ci.yml`) ved push til main og ved pull requests. Den kører lint (ruff), tests (pytest) og bygger Docker-image. Deploy og secret scanning kommer senere (afsnit 5).
 
+## ML: tidlig advarsel (ThreatPredictor)
+
+Reglen A7 (buffer minus forsinkelse under 3 min) er stadig kernen. Ovenpå ligger en lille model, som kan give en tidlig advarsel.
+
+- Porten `ThreatPredictor` ligger i `domain/ports.py`. `TransferThreatAssessor` bruger den.
+- Reglen gælder altid først. Modellen kan kun lægge en advarsel til. Fejler den, bruges kun reglen.
+- Modellen er en logistisk regression. Koefficienterne står i `ml/model.json`. Adapteren `infrastructure/predictor.py` regner sigmoid. API'et bruger ikke scikit-learn.
+- Modellen bruges kun til forsinkelser på linjen, man kommer fra.
+- Slå den fra med `ML_ENABLED=false`.
+- Sandsynligheden gemmes i `impact_evaluation.miss_probability`. Har du en gammel database, så kør `docker compose down -v` først, så schemaet bliver oprettet igen.
+
+Træning og evaluering sker offline. Kør `pip install -r requirements-ml.txt`, derefter `python ml/simuler.py` og `python ml/traen.py`. Resultatet står i `ml/evaluering.md`.
+
+**Begrænsninger:** Alle data er syntetiske. Labelen kommer fra en simulering med skjulte variable, ikke fra rigtige pendlere. Resultatet viser, at metoden virker. Det viser ikke, hvordan modellen klarer sig i virkeligheden. Omkostningerne (1 og 10) er antagelser.
+
 ## Brug af AI i koden
 Dette afsnit dokumenterer brugen af generativ AI som **værktøj** i udviklingsprocessen (adskilt fra projektets egen ML-model i selve løsningen):
 - **Min rolle:** Designvalg, arkitektur, domænemodellering, acceptkriterier samt gennemgang og test af al kode.

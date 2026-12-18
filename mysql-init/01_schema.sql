@@ -41,6 +41,8 @@ CREATE TABLE impact_evaluation (
   transfer_id   VARCHAR(80) NOT NULL,
   disruption_id VARCHAR(64) NOT NULL,
   threatened    BOOLEAN NOT NULL,
+  -- sandsynlighed fra modellen. NULL hvis modellen ikke blev brugt
+  miss_probability DOUBLE NULL,
   evaluated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- samme skift vurderes kun én gang pr. forstyrrelse
   UNIQUE KEY uq_evaluation (transfer_id, disruption_id),

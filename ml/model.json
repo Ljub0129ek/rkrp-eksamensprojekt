@@ -1,0 +1,13 @@
+{
+  "features": [
+    "buffer_minutes",
+    "delay_minutes"
+  ],
+  "coef": [
+    -0.8804,
+    1.1064
+  ],
+  "intercept": 1.337,
+  "grænse": 0.1,
+  "trænet_på": "syntetiske data, seed 42"
+}
